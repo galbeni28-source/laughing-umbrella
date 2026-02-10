@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RSK Monitor - Stable Mega Edition</title>
+    <style>
+        /* Grunddesign */
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #121212; color: white; text-align: center; margin: 0; padding: 20px; }
+        .monitor-container { max-width: 800px; margin: auto; border: 2px solid #333; border-radius: 20px; padding: 20px; transition: background 0.3s, color 0.3s; background: #1e1e1e; }
+        
+        /* STATUS FARBEN */
+        .status-away { background-color: #ff4d4d !important; color: white !important; } /* ROT bei App-Wechsel */
+        .status-finished { background-color: #ffeb3b !important; color: black !important; } /* GELB bei Fertig */
+        
+        h2 { color: #fff; margin-bottom: 5px; }
+        h3 { color: #bbb; margin-bottom: 20px; }
+
+        /* Kategorien & Apps */
+        .category-box { background: #2a2a2a; border-radius: 10px; padding: 15px; margin-bottom: 15px; text-align: left; }
+        .category-title { font-weight: bold; color: #00aaff; margin-bottom: 10px; display: block; }
+        .app-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+        
+        .app-item { 
+            padding: 10px 15px; background: #3d3d3d; border: 1px solid #555; 
+            border-radius: 8px; cursor: pointer; transition: 0.2s; font-size: 0.9em;
+        }
+        .app-item:hover { background: #505050; }
+        .app-item.selected { background: #007bff; border-color: #0056b3; box-shadow: 0 0 10px rgba(0,123,255,0.5); }
+
+        /* Buttons */
+        .controls { display: flex; flex-direction: column; gap: 10px; margin-top: 25px; }
+        button { padding: 15px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 1em; transition: transform 0.1s; }
+        button:active { transform: scale(0.98); }
+        
+        .btn-finish { background: #f1c40f; color: black; }
+        .btn-leave { background: #e74c3c; color: white; }
+        
+        .info-footer { margin-top: 20px; font-size: 0.8em; color: #777; }
+    </style>
+</head>
+<body>
+
+<div id="monitorBox" class="monitor-container">
+    <h2>RSK Monitor</h2>
+    <h3 id="mainStatus">Monitor aktiv</h3>
+
+    <p>Was nutzt du gerade? (Mehrfachwahl)</p>
+
+    <div class="category-box">
+        <span class="category-title">Plattformen</span>
+        <div class="app-grid">
+            <div class="app-item" onclick="toggleApp(this)">Mebis</div>
+            <div class="app-item" onclick="toggleApp(this)">Schulmanager</div>
+            <div class="app-item" onclick="toggleApp(this)">Infoternt</div>
+            <div class="app-item" onclick="toggleApp(this)">Fronter / itslearning</div>
+        </div>
+    </div>
+
+    <div class="category-box">
+        <span class="category-title">Lern-Apps</span>
+        <div class="app-grid">
+            <div class="app-item" onclick="toggleApp(this)">Anton</div>
+            <div class="app-item" onclick="toggleApp(this)">Mathegym</div>
+            <div class="app-item" onclick="toggleApp(this)">Schlaukopf</div>
+            <div class="app-item" onclick="toggleApp(this)">Quizlet</div>
+            <div class="app-item" onclick="toggleApp(this)">Duolingo</div>
+            <div class="app-item" onclick="toggleApp(this)">Kahoot</div>
+            <div class="app-item" onclick="toggleApp(this)">LearningApps</div>
+        </div>
+    </div>
+
+    <div class="category-box">
+        <span class="category-title">Office & Kreativ</span>
+        <div class="app-grid">
+            <div class="app-item" onclick="toggleApp(this)">Word / Pages</div>
+            <div class="app-item" onclick="toggleApp(this)">PowerPoint</div>
+            <div class="app-item" onclick="toggleApp(this)">OneNote</div>
+            <div class="app-item" onclick="toggleApp(this)">Canva</div>
+            <div class="app-item" onclick="toggleApp(this)">YouTube</div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button id="finishBtn" class="btn-finish" onclick="toggleFinish()">FERTIG (Gelb schalten)</button>
+        <button id="leaveBtn" class="btn-leave" onclick="leaveLobby()">Lobby verlassen</button>
+    </div>
+
+    <div class="info-footer">
+        Schüler im Monitor: <span id="userCount">1</span> | Lobby-Status: <span id="lobbyStatus">Verbunden</span>
+    </div>
+</div>
+
+<script>
+    const monitorBox = document.getElementById('monitorBox');
+    const mainStatusText = document.getElementById('mainStatus');
+    let isFinished = false;
+
+    // Funktion: App auswählen
+    function toggleApp(element) {
+        element.classList.toggle('selected');
+    }
+
+    // Funktion: Fertig-Modus (GELB)
+    function toggleFinish() {
+        isFinished = !isFinished;
+        if (isFinished) {
+            monitorBox.classList.add('status-finished');
+            mainStatusText.innerText = "Status: Fertig";
+            document.getElementById('finishBtn').innerText = "ZURÜCK ZUR AUSWAHL";
+        } else {
+            monitorBox.classList.remove('status-finished');
+            mainStatusText.innerText = "Monitor aktiv";
+            document.getElementById('finishBtn').innerText = "FERTIG (Gelb schalten)";
+        }
+    }
+
+    // Funktion: App-Wechsel Erkennung (ROT)
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            // Wenn der User den Tab verlässt, wird es ROT
+            monitorBox.classList.add('status-away');
+            mainStatusText.innerText = "WARNUNG: App gewechselt!";
+        } else {
+            // Wenn der User zurückkommt, Farbe entfernen
+            monitorBox.classList.remove('status-away');
+            // Text zurücksetzen auf den vorherigen Status
+            if (isFinished) {
+                mainStatusText.innerText = "Status: Fertig";
+            } else {
+                mainStatusText.innerText = "Monitor aktiv";
+            }
+        }
+    });
+
+    // Funktion: Leave Button Fix
+    function leaveLobby() {
+        if (confirm("Möchtest du die Lobby wirklich verlassen?")) {
+            // Löscht das Interface und stoppt die Überwachung
+            monitorBox.innerHTML = "<h2>Lobby verlassen</h2><p>Du hast die Sitzung beendet.</p><button onclick='location.reload()' style='background:#2ecc71; color:white; padding:10px;'>Neu beitreten</button>";
+            monitorBox.classList.remove('status-away', 'status-finished');
+            isFinished = false;
+        }
+    }
+</script>
+
+</body>
+</html>
